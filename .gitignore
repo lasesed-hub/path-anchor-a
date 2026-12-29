@@ -1,0 +1,26 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local scratch
+*.log
+
+# NOTE: `.path-anchor.json` and `WORKSPACE_MAP.md` are intentionally NOT ignored.
+# They are designed to be kept with your project (home paths are masked as `~` by
+# default). Never commit them if you generated them with --no-mask-home.
