@@ -2,6 +2,8 @@
 
 **Fix your AI coding sessions' paths once — stop paying credits for the same folder hunt every session.**
 
+**AI 세션마다 같은 폴더를 다시 찾느라 크레딧을 태우지 않게 — 프로젝트 경로를 1회 스캔해 고정하는 무의존성 Python 3.9+ CLI**
+
 A zero-dependency Python 3.9+ CLI for beginners and solo builders. Scan a project **once**, freeze the layout into `WORKSPACE_MAP.md` + `.path-anchor.json`, and paste a tiny path-anchor block at the top of every new Claude / GPT / Gemini / Cursor session.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -10,6 +12,18 @@ A zero-dependency Python 3.9+ CLI for beginners and solo builders. Scan a projec
 [![Tests: 101 passing](https://img.shields.io/badge/tests-101%20passing-success.svg)](#tests)
 
 > The project/tool name is **path-anchor-ai**; the CLI file is `path_anchor.py`; the GitHub repository is **[lasesed-hub/path-anchor-a](https://github.com/lasesed-hub/path-anchor-a)** (the clone URL below uses the actual repo name).
+
+**핵심 3줄 · Key features**
+- 1회 스캔으로 `WORKSPACE_MAP.md` + `.path-anchor.json` 고정 (홈 경로 자동 마스킹)
+- `verify` · `doctor` — 경로 이동/삭제, 깨진 가상환경, 런타임·스크립트 변경 즉시 검출
+- `prompt` — 새 AI 세션 첫 줄에 붙여넣을 초압축 컨텍스트 블록 출력
+
+**복붙 퀵스타트 · Quick start (30초)**
+```bash
+git clone https://github.com/lasesed-hub/path-anchor-a.git && cd path-anchor-a
+cp path_anchor.py /path/to/your-project/ && cd /path/to/your-project
+python3 path_anchor.py init && python3 path_anchor.py prompt
+```
 
 ---
 
@@ -400,3 +414,24 @@ path-anchor-a/                 (GitHub 저장소 이름, 도구 이름: path-anc
 ### 라이선스
 
 [MIT](LICENSE) © path-anchor-ai contributors
+
+
+---
+
+## 🧰 More tools from @lasesed-hub
+
+무의존성(MIT) AI 생산성 툴 시리즈입니다. 하나가 도움이 됐다면 다른 툴도 둘러보고 ⭐를 눌러 주세요 — 해외 사용자를 위해 모든 README는 영문 + 한국어입니다.
+
+| Repo | What it does |
+|---|---|
+| [benefit-radar-kr](https://github.com/lasesed-hub/benefit-radar-kr) | Korean birthday perks, welfare programs & free contest deadlines in one PWA — [live demo](https://lasesed-hub.github.io/benefit-radar-kr/) |
+| [multi-ai-hub](https://github.com/lasesed-hub/multi-ai-hub) | Quota, task log & prompt handoff hub for ChatGPT / Claude / Gemini / Ollama (CLI + local dashboard) |
+| [handoff-at-14](https://github.com/lasesed-hub/handoff-at-14) | Writes a ready-to-paste `HANDOFF.md` when your AI budget hits 14% (Claude Code skill + CLI) |
+| [ai-quota-queue](https://github.com/lasesed-hub/ai-quota-queue) | Auto-pause → sequential queue scheduler that stops parallel AI calls from burning quota |
+| [thermal-governor-ai](https://github.com/lasesed-hub/thermal-governor-ai) | CPU/GPU thermal guardian: warn → throttle → pause → auto-resume (dry-run by default) |
+| [ps-agent-runner](https://github.com/lasesed-hub/ps-agent-runner) | Guarded PowerShell batch runner for isolated environments (dry-run by default) |
+| [human-ai-desk](https://github.com/lasesed-hub/human-ai-desk) | Emergency input-lock killswitch + human desk ↔ AI workspace separation launcher & HUD |
+| [hallu-guard-testbed](https://github.com/lasesed-hub/hallu-guard-testbed) | Hallucination taxonomy, zero-trust claim verifier, replay detection, rollback & freeze |
+| [path-anchor-a](https://github.com/lasesed-hub/path-anchor-a) **(this repo)** | Freezes project paths into `WORKSPACE_MAP.md` once so AI sessions stop hunting folders |
+
+If one of these saves you time, a ⭐ on the repo helps others find it.
