@@ -275,6 +275,31 @@ class TestScanContent(BaseCase):
         self.assertNotIn("leakme", text)
         self.assertEqual(self.anchor["counts"]["skipped_sensitive"], 4)
 
+    def test_sensitive_name_variants_are_skipped(self):
+        # 5-A: credential words with prefixes, hyphens or multi-part stems must
+        # also match, based on substring + last extension.
+        extra = {
+            "secrets.local.json": "{}\n",
+            "secrets.prod.yaml": "x: 1\n",
+            "credentials-prod.json": "{}\n",
+            "client_secret.json": "{}\n",
+            "auth_token.json": "{}\n",
+            "github_token.txt": "ghp_x\n",
+            "db_password.txt": "pw\n",
+            "private_key.json": "{}\n",
+            "my_secret.json": "{}\n",
+            "service-account.json": "{}\n",
+        }
+        proj = self.make_project(self.tmp / "projects" / "sensitive-variants", {**FIXTURE_FILES, **extra})
+        anchor = pa.build_anchor(proj, collect_versions=False)
+        self.assertEqual(anchor["counts"]["skipped_sensitive"], 10)
+        self.assertEqual(anchor["counts"]["files"], FIXTURE_FILE_COUNT)
+        text = json.dumps(anchor, ensure_ascii=False)
+        for name in extra:
+            self.assertNotIn(name, text)
+        self.assertFalse(pa.is_sensitive_file("package.json"))
+        self.assertFalse(pa.is_sensitive_file("data/config.json"))
+
     def test_map_file_never_contains_secrets(self):
         pa.write_anchor_files(self.proj, self.anchor)
         text = (self.proj / pa.MAP_FILE).read_text(encoding="utf-8")
@@ -419,6 +444,24 @@ class TestMasking(BaseCase):
         home = str(Path.home())
         sibling = home + "2/sub"
         self.assertEqual(pa.mask_path(sibling), sibling)
+
+    def test_root_below_directory_named_home_is_not_mangled(self):
+        # 5-B: /.../home/demo-app uses "home" as an ordinary directory name.
+        proj = self.make_project(self.tmp / "home" / "demo-app")
+        anchor = pa.build_anchor(proj, collect_versions=False)
+        self.assertEqual(anchor["project"]["root"], str(proj))
+        self.assertEqual(anchor["project"]["name"], "demo-app")
+        self.assertTrue(anchor["masked"])
+        self.assertEqual(pa.find_unmasked_home_paths(anchor), [])
+        pa.write_anchor_files(proj, anchor)
+        checks = pa.verify_anchor(proj, anchor)
+        self.assertEqual([c for c in checks if c["level"] == "error"], [])
+        self.assertFalse(any("루트 경로가 현재와 다릅니다" in c["message"] for c in checks))
+        # real home paths are still detected at an absolute-path position
+        self.assertTrue(pa.HOME_LEAK_RE.search("/home/alice/proj"))
+        self.assertTrue(pa.HOME_LEAK_RE.search("path: /Users/bob/app"))
+        self.assertIsNone(pa.HOME_LEAK_RE.search("/tmp/home/demo-app"))
+        self.assertEqual(pa.mask_text("/tmp/home/demo-app"), "/tmp/home/demo-app")
 
     def test_mask_text(self):
         self.assertEqual(pa.mask_text("node at /Users/alice/.nvm/bin/node"), "node at ~/.nvm/bin/node")

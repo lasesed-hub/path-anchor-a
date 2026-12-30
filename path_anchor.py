@@ -156,6 +156,10 @@ SENSITIVE_STEMS = {
     "secret", "secrets", "credential", "credentials", "apikey", "api_key",
     "token", "tokens", "passwd", "password", "private", "service_account", "service-account",
 }
+SENSITIVE_TOKENS = (
+    "secret", "credential", "apikey", "api_key", "access_key", "private_key",
+    "token", "password", "passwd", "passphrase", "service_account", "serviceaccount",
+)
 SENSITIVE_DATA_EXTS = {"json", "yml", "yaml", "toml", "txt", "ini", "cfg", "conf", "env", "xml", "key", "pem"}
 
 # Directory name -> probable role.
@@ -265,7 +269,12 @@ COST_SCENARIOS = [
     ("large", 8000),
 ]
 
-HOME_LEAK_RE = re.compile(r"(?:[A-Za-z]:)?[\\/](?:Users|home)[\\/][^\\/\s\"']+")
+# Matches a home-directory path only at an absolute-path position (start of
+# text or after whitespace/quote/separator), not a "/home" or "/Users" segment
+# buried inside another path such as /tmp/home/demo-app or /srv/Users/x.
+HOME_LEAK_RE = re.compile(
+    r"(?:^|(?<=[\s\"'=:(,]))(?:[A-Za-z]:)?[\\/](?:Users|home)[\\/][^\\/\s\"']+"
+)
 ROOT_DIR_LEAK_RE = re.compile(r"(?:^|[^\w])/root(?:[\\/]|$)")
 
 
@@ -302,7 +311,14 @@ def _basename(rel: str) -> str:
 
 
 def is_sensitive_file(name: str) -> bool:
-    """True for file names that must never be listed, counted or opened."""
+    """True for file names that must never be listed, counted or opened.
+
+    The credential-word check looks anywhere in the name part (everything
+    before the *last* extension) and compares against the last extension, so
+    names like ``secrets.local.json``, ``auth_token.json``,
+    ``credentials-prod.json``, ``db_password.txt`` and ``private_key.json``
+    are caught as well as ``secrets.json`` and ``token.json``.
+    """
     low = name.lower()
     if low == ".env" or low.startswith(".env.") or low.endswith(".env"):
         return True
@@ -312,9 +328,12 @@ def is_sensitive_file(name: str) -> bool:
         return True
     if any(low.endswith(sfx) for sfx in SENSITIVE_SUFFIXES):
         return True
-    stem, dot, ext = low.partition(".")
-    if dot and stem in SENSITIVE_STEMS and ext in SENSITIVE_DATA_EXTS:
-        return True
+    if "." in low:
+        base, last_ext = low.rsplit(".", 1)
+        if last_ext in SENSITIVE_DATA_EXTS:
+            normalized = base.replace("-", "_")
+            if any(tok in normalized for tok in SENSITIVE_TOKENS):
+                return True
     return False
 
 
@@ -896,7 +915,8 @@ def build_anchor(
     root_display = mask_path(str(root_path)) if mask_home else str(root_path)
     project_name = root_path.name or "project"
     if mask_home:
-        root_display = mask_text(root_display)
+        # mask_path already masked the home prefix; do NOT run mask_text over it
+        # again, or a path like /tmp/home/demo-app would be mangled to /tmp~.
         project_name = mask_text(project_name)
 
     anchor: Dict[str, Any] = {

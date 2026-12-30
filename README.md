@@ -7,7 +7,7 @@ A zero-dependency Python 3.9+ CLI for beginners and solo builders. Scan a projec
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](#tech-stack)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#tech-stack)
-[![Tests: 99 passing](https://img.shields.io/badge/tests-99%20passing-success.svg)](#tests)
+[![Tests: 101 passing](https://img.shields.io/badge/tests-101%20passing-success.svg)](#tests)
 
 > The project/tool name is **path-anchor-ai**; the CLI file is `path_anchor.py`; the GitHub repository is **[lasesed-hub/path-anchor-a](https://github.com/lasesed-hub/path-anchor-a)** (the clone URL below uses the actual repo name).
 
@@ -122,7 +122,7 @@ Scanned (names and counts only — file contents are not stored):
 **Never walked / never listed / never opened:**
 
 - Excluded dirs: `.git`, `node_modules`, `vendor`, `.venv`/`venv`/`env`, `__pycache__`, build/dist/cache dirs, IDE dirs, `.ssh`, `.aws`, `.gnupg`, `.kube`, `.docker`, and other hidden directories (only `.github` is recorded)
-- Sensitive files: `.env`, `.env.*`, `*.env`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`, `.npmrc`, `.netrc`, `.pypirc`, `credentials*`, `secrets.{json,yaml,yml}`, `*secret/token/password*` data files, and similar names. They are not counted in the map's file list; only a `skipped_sensitive` count is stored.
+- Sensitive files: `.env`, `.env.*`, `*.env`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`, `.npmrc`, `.netrc`, `.pypirc`, and any data file (`json`/`yaml`/`yml`/`toml`/`txt`/`ini`/`cfg`/`conf`/`env`/`xml`/`key`/`pem`) whose name part (before the last extension) contains a credential word — `secret`, `token`, `password`, `passwd`, `credential`, `apikey`/`api_key`, `access_key`, `private_key`, `service_account`, `passphrase`. That covers `secrets.json`, `secrets.local.json`, `auth_token.json`, `credentials-prod.json`, `db_password.txt`, `private_key.json` and similar names. They are not counted in the map's file list; only a `skipped_sensitive` count is stored.
 - The only file content read from your project is `package.json` (and only `name`-like safe keys: `main`, `scripts` **keys**, `packageManager`). Everything else is names, sizes/counts and `--version` text.
 
 ### Security & privacy
@@ -181,7 +181,7 @@ python3 -m unittest discover -s tests -v
 python3 tests/test_path_anchor.py
 ```
 
-- **99 tests, 0 external packages**, ~20 seconds (mostly subprocess CLI round-trips).
+- **101 tests, 0 external packages**, ~20 seconds (mostly subprocess CLI round-trips).
 - Coverage: scan content (folders, languages, manifests, package managers, entry points, commands, venvs, git, tools, counts, determinism, exclusions, sensitive-file skipping), home masking (`/Users`, `/home`, `C:\Users`, env home, CLI files, `--no-mask-home`), `init`/`scan` CLI flows (`--force`, `--dry-run`, `--json`, `--max-depth`), `verify` (missing folder/file/entry/manifest/venv/map, corrupt anchor, bad schema, absolute/escaping paths, home leaks, warnings + `--strict`, tool path drift, script removal, moved root, JSON), `doctor` (clean project, stale anchor, version drift, broken venv, PATH warning, JSON), `prompt` (ko/en, `--max-chars` 200/20, trimming, `--stats`, missing anchor), `cost-note` (math, net-loss at 1 session, no break-even, zero price, English, invalid args), `diff` (no drift, added/removed folder & entry, scripts, file-count-only, git branch, tool path, venv python, manifest, errors).
 
 ### Tech stack
@@ -196,7 +196,7 @@ python3 tests/test_path_anchor.py
 path-anchor-a/                 (GitHub repo name; tool name: path-anchor-ai)
 ├── path_anchor.py             # single-file CLI (stdlib only)
 ├── tests/
-│   └── test_path_anchor.py    # 99 unittest tests
+│   └── test_path_anchor.py    # 101 unittest tests
 ├── README.md                  # English first, then 한국어
 ├── LICENSE                    # MIT
 └── .gitignore
@@ -317,7 +317,7 @@ Pkg: pip · 가상환경: .venv/bin/python
 **절대 탐색/목록화/열지 않는 것:**
 
 - 제외 폴더: `.git`, `node_modules`, `vendor`, `.venv`/`venv`/`env`, `__pycache__`, 빌드/dist/캐시 폴더, IDE 폴더, `.ssh`, `.aws`, `.gnupg`, `.kube`, `.docker`, 기타 숨김 폴더 (`.github`만 기록)
-- 민감 파일: `.env`, `.env.*`, `*.env`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`, `.npmrc`, `.netrc`, `.pypirc`, `credentials*`, `secrets.{json,yaml,yml}`, `*secret/token/password*` 데이터 파일 등. 파일 목록에도 세지 않고 `skipped_sensitive` 개수만 저장합니다.
+- 민감 파일: `.env`, `.env.*`, `*.env`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`, `.npmrc`, `.netrc`, `.pypirc`, 그리고 데이터 파일(`json`/`yaml`/`yml`/`toml`/`txt`/`ini`/`cfg`/`conf`/`env`/`xml`/`key`/`pem`) 중 이름 부분(마지막 확장자 앞)에 `secret`, `token`, `password`, `passwd`, `credential`, `apikey`/`api_key`, `access_key`, `private_key`, `service_account`, `passphrase`가 들어간 파일. `secrets.json`은 물론 `secrets.local.json`, `auth_token.json`, `credentials-prod.json`, `db_password.txt`, `private_key.json` 등도 해당됩니다. 파일 목록에도 세지 않고 `skipped_sensitive` 개수만 저장합니다.
 - 프로젝트에서 내용을 읽는 파일은 `package.json` 하나뿐이며, 그것도 안전한 키(`main`, `scripts` **키**, `packageManager`)만 씁니다. 나머지는 이름·개수·`--version` 텍스트뿐입니다.
 
 ### 보안·개인정보
@@ -376,7 +376,7 @@ python3 -m unittest discover -s tests -v
 python3 tests/test_path_anchor.py
 ```
 
-- **99개 테스트, 외부 패키지 0개**, 약 20초(대부분 CLI 서브프로세스 호출)
+- **101개 테스트, 외부 패키지 0개**, 약 20초(대부분 CLI 서브프로세스 호출)
 - 검증 범위: 스캔 내용(폴더·언어·매니페스트·패키지 매니저·진입점·명령·가상환경·git·도구·개수·결정성·제외·민감 파일 스킵), 홈 마스킹(`/Users`, `/home`, `C:\Users`, 환경 홈, CLI 파일, `--no-mask-home`), `init`/`scan`(`--force`, `--dry-run`, `--json`, `--max-depth`), `verify`(폴더/파일/진입점/매니페스트/가상환경/맵 누락, 깨진 앵커, 스키마 오류, 절대·탈출 경로, 홈 경로 누락, 경고 + `--strict`, 도구 경로 변화, 스크립트 삭제, 루트 이동, JSON), `doctor`(깨끗한 프로젝트, 오래된 앵커, 버전 변화, 깨진 가상환경, PATH 경고, JSON), `prompt`(한/영, `--max-chars` 200/20, 트리밍, `--stats`, 앵커 없음), `cost-note`(계산, 1세션 순손해, 손익분기 없음, 단가 0, 영문, 잘못된 인자), `diff`(변화 없음, 폴더·진입점 추가/삭제, 스크립트, 파일 수만 변화, git 브랜치, 도구 경로, 가상환경 파이썬, 매니페스트, 오류)
 
 ### 기술 스택
@@ -391,7 +391,7 @@ python3 tests/test_path_anchor.py
 path-anchor-a/                 (GitHub 저장소 이름, 도구 이름: path-anchor-ai)
 ├── path_anchor.py             # 단일 파일 CLI (표준 라이브러리만)
 ├── tests/
-│   └── test_path_anchor.py    # unittest 테스트 99개
+│   └── test_path_anchor.py    # unittest 테스트 101개
 ├── README.md                  # 영문 먼저, 그다음 한국어
 ├── LICENSE                    # MIT
 └── .gitignore
